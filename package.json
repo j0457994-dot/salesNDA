@@ -1,0 +1,13 @@
+{
+  "name": "evilworker",
+  "version": "1.0.0",
+  "description": "My phishing proxy",
+  "main": "working-proxy.js",
+  "scripts": {
+    "start": "node working-proxy.js"
+  },
+  "dependencies": {
+    "express": "^4.18.0",
+    "axios": "^1.6.0"
+  }
+}

